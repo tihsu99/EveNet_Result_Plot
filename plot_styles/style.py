@@ -25,6 +25,7 @@ BASE_MODEL_COLORS = {
     "SPANet":   "#9A9A9A",   # same grey for grouping
     "XGBoost":  "#009E73",
     "TabPFN":   "#CC79A7",
+    "Sup(Cls)": "#56B4E9"
 }
 
 MODEL_COLORS = dict(BASE_MODEL_COLORS)
@@ -32,6 +33,7 @@ MODEL_COLORS.update({
     "evenet-scratch_individual": BASE_MODEL_COLORS["Scratch"],
     "evenet-pretrain_individual": BASE_MODEL_COLORS["Nominal"],
     "evenet-SSL_individual": BASE_MODEL_COLORS["SSL"],
+    "evenet-ClsPretrain_individual": BASE_MODEL_COLORS["Sup(Cls)"],
     "evenet-pretrain_param": "#7E65EA",
     "evenet-scratch_param": BASE_MODEL_COLORS.get("Scratch", BASE_MODEL_COLORS["Nominal"]),
     "xgb_individual": BASE_MODEL_COLORS["XGBoost"],
@@ -54,6 +56,7 @@ MODEL_PRETTY = {
     "evenet-pretrain_individual": "Full",
     "evenet-pretrain_param": "Full (param)",
     "evenet-scratch_param": "Scratch (param)",
+    "evenet-ClsPretrain_individual": "Sup(Cls)",
     "xgb_individual": "XGBoost",
     "xgb_param": "XGBoost (param)",
     "tabpfn_individual": "TabPFN",
@@ -98,10 +101,10 @@ HEAD_LINESTYLES = {
 
 AD_MASS_FPR_ORDER = [-1.0, 1.0, 0.3, 0.1, 0.01, 0.001]
 AD_MASS_FPR_COLORS = {
-    -1.0: "#4D4D4D",
-    1.0: "#E69F00",
-    0.3: "#009E73",
-    0.1: "#0072B2",
+    -1.0: "#CC79A7",
+    1.0: "#fdae61",
+    0.3: "#74add1",
+    0.1: "#66c2a5",
     0.01: "#CC79A7",
     0.001: "#D55E00",
 }
