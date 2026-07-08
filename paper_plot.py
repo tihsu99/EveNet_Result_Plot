@@ -12,6 +12,7 @@ from functools import reduce
 
 from plot_styles.high_level.plot_loss import plot_loss
 from plot_styles.high_level.plot_bar_line import plot_metric_scatter, plot_metric_bar
+from plot_styles.high_level.plot_poi import plot_qe_poi
 from plot_styles.high_level.plot_systematics import plot_systematic_scatter
 from plot_styles.sic import sic_plot_individual
 from plot_styles.ad_bar import plot_ad_sig_summary, plot_ad_gen_summary
@@ -105,6 +106,45 @@ DEFAULT_QE_CONFIG = {
         "y_max": 1.7,
         "style": DEFAULT_BAR_STYLE,
     },
+    "poi": {
+        "enabled": True,
+        "fig_size": (13, 5.5),
+        "x_label": r"$\mathcal{C}$",
+        "y_label": "",
+        "x_col": "concurrence",
+        "xerr_col": "uncertainty",
+        "delta_col": "deltaD",
+        "significance_col": None,
+        "d_offset": 0.0,
+        "dataset_label_fmt": "{pretty}",
+        "left_panel_xlim": (-0.01, 0.005),
+        "left_indicator_x": 0.0,
+        "left_indicator_text": r"Separable state ($\mathcal{C} = 0$)",
+        "right_indicator_x": 0.3172751210597295,
+        "right_indicator_color": "gray",
+        "right_indicator_linestyle": "--",
+        "show_row_separators": True,
+        "right_x_min_factor": 0.995,
+        "right_x_max_factor": 1.03,
+        "text_x_shift_fraction": 0.09,
+        "uncertainty_scale": 100,
+        "model_row_gap": 1.0,
+        "intra_group_gap": 0.85,
+        "table_text_size": 16,
+        "col_pad": (3, 3, 3),
+        "header_gap": 0.28,
+        "top_padding": 0.15,
+        "bottom_padding": 0.45,
+        "concurrence_precision": 2,
+        "uncertainty_precision": 2,
+        "delta_precision": 2,
+        "significance_precision": 2,
+        "width_ratios": (1.0, 6.0),
+        "legend": {
+            "legends": ["dataset", "models"],
+        },
+        "style": PlotStyle(base_font_size=17.0, tick_label_size=15.0),
+    },
     "systematics": {
         "pairing": {
             "fig_size": (13, 2.25),
@@ -112,10 +152,11 @@ DEFAULT_QE_CONFIG = {
                 base_font_size=20.0, tick_label_size=19.0, axis_label_size=19.0,
                 legend_size=17.0, legend_anchor=(0.88, 0.07), legend_loc="lower right",
             ),
+            "hide_x_axis_text": False,
             "x_label": r"$\Delta_\epsilon^\mathrm{pair} = (\epsilon^\mathrm{pair}-\mu_\epsilon^\mathrm{pair})$",
             "cmap": LinearSegmentedColormap.from_list(
                 "custom_jes",
-                ["#3F5EFB", "#E5ECF6", "#FC466B", ],  # low → mid → high
+                ["#0072B2", "#E5ECF6", "#D55E00", ],  # low → mid → high
                 N=256
             ),
             "colorbar_label": r"$\alpha_\mathrm{JES}$ [%]",
@@ -134,15 +175,16 @@ DEFAULT_QE_CONFIG = {
             ],
         },
         "precision": {
-            "fig_size": (13, 2.25),
+            "fig_size": (10, 2.35),
             "style": PlotStyle(
                 base_font_size=20.0, tick_label_size=19.0, axis_label_size=19.0,
                 legend_size=17.0, legend_anchor=(0.88, 0.07), legend_loc="lower right",
             ),
-            "x_label": r"$\Delta_D = \sigma_D-\mu_{\sigma_D}$",
+            "hide_x_axis_text": False,
+            "x_label": r"$\sigma_\mathcal{C}/\mathcal{C}-\langle \sigma_\mathcal{C}/\mathcal{C} \rangle$",
             "cmap": LinearSegmentedColormap.from_list(
                 "custom_precision",
-                ["#3F5EFB", "#E5ECF6", "#FC466B", ],
+                ["#0072B2", "#E5ECF6", "#D55E00", ],
                 N=256
             ),
             "colorbar_label": r"$\alpha_\mathrm{JES}$ [%]",
@@ -153,10 +195,10 @@ DEFAULT_QE_CONFIG = {
             "suffix": "precision",
             "label": "Precision (normalized)",
             "noise_names": [
-                {"name": "jes_only", "label": "JES", "color_col": "syst_jes"},
+                {"name": "jes_only", "label": "JES", "color_col": "syst_jes", "hide_x_axis_text": True},
                 {
                     "name": "met_only", "label": "MET", "color_col": "syst_met", "clim_min": 0.0, "clim_max": 5.0,
-                    "colorbar_label": r"$E_{T}^\mathrm{miss}$ [GeV]",
+                    "colorbar_label": r"$E_{T}^\mathrm{miss}$ [GeV]", "hide_x_axis_text": False,
                 },
             ],
         },
@@ -231,7 +273,7 @@ DEFAULT_BSM_CONFIG = {
                 base_font_size=20.0, tick_label_size=19.0, axis_label_size=19.0,
                 legend_size=17.0, legend_anchor=(0.13, 0.07), legend_loc="lower left",
             ),
-            "x_label": r"$\Delta_\mathrm{SIC} = (\mathrm{SIC}-\mu_\mathrm{SIC})/\sigma_\mathrm{SIC}$",
+            "x_label": r"($\mathrm{SIC}-\langle \mathrm{SIC} \rangle)/\sigma_\mathrm{SIC}$",
             # "cmap": "coolwarm",
             "cmap": LinearSegmentedColormap.from_list(
                 "custom_jes",
@@ -348,8 +390,8 @@ DEFAULT_AD_CONFIG = {
         "fig_size": (8.5, 8),
         "text_font_size": 14.0,
         "text_line_spacing": 0.041,
-        "y_min": 3,
-        "y_max": 1.5e3,
+        "y_min": 2.5,
+        "y_max": 2e3,
         "x_min": 6,
         "x_max": 14,
         "sideband_text_y": 0.05,
@@ -361,9 +403,9 @@ DEFAULT_AD_CONFIG = {
             "enabled": True,
             "fpr_thresholds": [-1.0],
             "height_ratio": (2, 1),
-            "y_label": "Bkg-Sub Yield \n ($\\ell$-reweighted)",
-            # "y_min": -10,
-            # "y_max": 30,
+            "y_label": "Data - Pred. \n ($\\ell$-reweighted)",
+            "y_min": -75,
+            "y_max": 500,
             "nbins": 2,
             "show_markers": False,
         },
@@ -380,8 +422,8 @@ DEFAULT_AD_CONFIG = {
                 "f_name": "ad_mass_distribution_no_signal",
                 "caption": "AD: mass distribution (12-bin quintic fit)",
                 "sideband_text": r"OS$\rightarrow$SS",
-                "y_min": 1.5,
-                "y_max": 1e3,
+                # "y_min": 1.5,
+                # "y_max": 1e3,
                 "lower_panel": {
                     # "y_min": -10,
                     # "y_max": 13,
@@ -1084,6 +1126,53 @@ def plot_qe_results(
         **_save_kwargs(file_format, dpi),
     )
 
+    poi_cfg = cfg.get("poi", {})
+    poi_output = {}
+    if poi_cfg.get("enabled", True):
+        poi_style = _resolve_style(style, poi_cfg.get("style"))
+        poi_scale = fig_scale if fig_scale is not None else (poi_style.figure_scale if poi_style else base_scale)
+        fig_poi, axes_poi, active_poi = plot_qe_poi(
+            data,
+            model_order=poi_cfg.get("models", cfg["models"]),
+            train_sizes=poi_cfg.get("train_sizes", cfg["train_sizes"]),
+            dataset_pretty=QE_DATASET_PRETTY,
+            dataset_markers=QE_DATASET_MARKERS,
+            **{
+                k: v
+                for k, v in poi_cfg.items()
+                if k
+                not in {
+                    "enabled",
+                    "style",
+                    "legend",
+                    "models",
+                    "train_sizes",
+                }
+            },
+            fig_scale=poi_scale,
+            fig_aspect=fig_aspect,
+            style=poi_style,
+        )
+        if with_legend:
+            plot_legend(
+                fig_poi,
+                active_models=active_poi,
+                train_sizes=poi_cfg.get("train_sizes", cfg["train_sizes"]),
+                dataset_markers=QE_DATASET_MARKERS,
+                dataset_pretty=QE_DATASET_PRETTY,
+                model_colors=MODEL_COLORS,
+                head_order=None,
+                head_linestyles=HEAD_LINESTYLES,
+                **poi_cfg.get("legend", {}),
+                style=poi_style,
+            )
+        fig_poi.savefig(
+            os.path.join(plot_dir, _with_ext("poi", file_format)),
+            bbox_inches="tight",
+            **_save_kwargs(file_format, dpi),
+        )
+        poi_output = {"fig": fig_poi, "axes": list(axes_poi), "active_models": active_poi}
+
     systematic_output = {}
     if systematics_data is not None and not systematics_data.empty:
         syst_cases = _prepare_systematic_cases(cfg["systematics"], systematics_data)
@@ -1150,6 +1239,7 @@ def plot_qe_results(
             "scatter": {"fig": fig_delta_scatter, "axes": [ax_delta_scatter], "active_models": active_delta},
             "bar": {"fig": fig_delta_bar, "axes": [ax_delta_bar], "active_models": active_delta},
         },
+        "poi": poi_output,
         "systematics": systematic_output,
     }
 
@@ -1642,6 +1732,7 @@ def plot_qe_results_webpage(
             os.path.join(plot_dir, _with_ext("deltaD_scatter", file_format)),
             os.path.join(plot_dir, _with_ext("deltaD_bar", file_format)),
         ],
+        "poi": [os.path.join(plot_dir, _with_ext("poi", file_format))],
         "systematics": systematics_paths,
     }
 
